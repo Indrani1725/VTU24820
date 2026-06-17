@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Afford Medical - Notification Priority System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2ff;
+            min-height: 100vh;
+            padding: 20px;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            gap: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            background: white;
+            padding: 24px 28px;
+            border-radius: 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        .page-header h1 {
+            font-size: 30px;
+            letter-spacing: -0.03em;
+            color: #111827;
+        }
+
+        .page-header p {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .button {
+            padding: 10px 18px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px rgba(99, 102, 241, 0.18);
+        }
+
+        .button-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .button-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.06);
+            border-left: 5px solid #6366f1;
+        }
+
+        .summary-card h3 {
+            font-size: 13px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 16px;
+        }
+
+        .summary-card .count {
+            font-size: 36px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .notification-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .notification-card {
+            background: white;
+            padding: 22px;
+            border-radius: 22px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 18px;
+            align-items: start;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .notification-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.09);
+        }
+
+        .notification-left {
+            display: grid;
+            gap: 10px;
+        }
+
+        .notification-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .notification-type {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .notification-type.placement {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .notification-type.result {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .notification-type.event {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .notification-message {
+            font-size: 15px;
+            color: #374151;
+            line-height: 1.6;
+        }
+
+        .notification-details {
+            font-size: 13px;
+            color: #6b7280;
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .notification-actions {
+            display: grid;
+            gap: 10px;
+            justify-content: end;
+            align-items: start;
+        }
+
+        .notification-actions button {
+            padding: 10px 16px;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            background: #4f46e5;
+            transition: transform 0.2s ease;
+        }
+
+        .notification-actions button:hover {
+            transform: translateY(-1px);
+        }
+
+        .badge-new {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .info-box {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 18px;
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .info-box p {
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .info-box strong {
+            color: #111827;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .notification-card {
+                grid-template-columns: 1fr;
+            }
+
+            .notification-actions {
+                justify-content: start;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .notification-actions {
+                flex-direction: column;
+            }
+
+            .info-box {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1>Unread Notifications</h1>
+                <p>Click a card to mark it as read. Use the view buttons to switch between top 10, all unread, and read items.</p>
+            </div>
+            <div class="header-actions">
+                <button class="button button-secondary" onclick="setView('top10')">Top 10</button>
+                <button class="button button-secondary" onclick="setView('allUnread')">All Unread</button>
+                <button class="button button-primary" onclick="setView('read')">Read Items</button>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h3>Total Unread</h3>
+                <div class="count" id="totalUnread">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Placement</h3>
+                <div class="count" id="placementCount">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Result</h3>
+                <div class="count" id="resultCount">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Event</h3>
+                <div class="count" id="eventCount">0</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <p>Sort order: <strong>Placement > Result > Event</strong>. Newer notifications appear first for the same type.</p>
+            <p>Click any card or its button to mark it as read. Then switch to Read Items to view what moved out of unread.</p>
+        </div>
+
+        <div class="info-box" style="gap: 12px; flex-wrap: wrap;">
+            <div>
+                <label for="sortSelect" style="font-size:14px; color:#374151; font-weight:600;">Sort by</label>
+                <select id="sortSelect" onchange="setSort(this.value)" style="padding: 10px 12px; border-radius: 12px; border: 1px solid #d1d5db; font-size: 14px;">
+                    <option value="priority">Priority</option>
+                    <option value="newest">Newest</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="type">Type</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="notification-list" id="notificationCards"></div>
+        <div id="readSection" style="display:none;"></div>
+    </div>
+
+    <script>
+        const notifications = [
+            { id: "d146095a", type: "Result", message: "mid-sem", timestamp: "2026-04-22 17:51:30", viewed: false },
+            { id: "b283218f", type: "Placement", message: "CSX Corporation hiring", timestamp: "2026-04-22 17:51:18", viewed: false },
+            { id: "81589ada", type: "Event", message: "farewell", timestamp: "2026-04-22 17:51:06", viewed: false },
+            { id: "ea836726", type: "Result", message: "project-review", timestamp: "2026-04-22 17:50:42", viewed: false },
+            { id: "e5c4ff20", type: "Result", message: "project-review", timestamp: "2026-04-22 17:50:18", viewed: false },
+            { id: "cf2885a6", type: "Result", message: "project-review", timestamp: "2026-04-22 17:49:54", viewed: false },
+            { id: "8a7412bd", type: "Placement", message: "Advanced Micro Devices Inc. hiring", timestamp: "2026-04-22 17:49:42", viewed: false },
+            { id: "a1b2c3d4", type: "Placement", message: "New internship opening", timestamp: "2026-04-22 17:52:10", viewed: false },
+            { id: "f1e2d3c4", type: "Event", message: "career fair tomorrow", timestamp: "2026-04-22 17:52:20", viewed: false },
+            { id: "1cfce5ee", type: "Event", message: "tech-fest", timestamp: "2026-04-22 17:50:06", viewed: false }
+        ];
+
+        const notificationCards = document.getElementById('notificationCards');
+        const readSection = document.getElementById('readSection');
+        let currentView = 'top10';
+        let currentSort = 'priority';
+
+        const typeClasses = {
+            Placement: 'placement',
+            Result: 'result',
+            Event: 'event'
+        };
+
+        function calculateWeight(type) {
+            switch (type) {
+                case 'Placement': return 3;
+                case 'Result': return 2;
+                case 'Event': return 1;
+                default: return 0;
+            }
+        }
+
+        function sortNotifications(list) {
+            return list.slice().sort((a, b) => {
+                if (currentSort === 'priority') {
+                    const weightA = calculateWeight(a.type);
+                    const weightB = calculateWeight(b.type);
+                    if (weightA !== weightB) {
+                        return weightB - weightA;
+                    }
+                    return new Date(b.timestamp) - new Date(a.timestamp);
+                }
+                if (currentSort === 'newest') {
+                    return new Date(b.timestamp) - new Date(a.timestamp);
+                }
+                if (currentSort === 'oldest') {
+                    return new Date(a.timestamp) - new Date(b.timestamp);
+                }
+                if (currentSort === 'type') {
+                    return a.type.localeCompare(b.type) || new Date(b.timestamp) - new Date(a.timestamp);
+                }
+                return new Date(b.timestamp) - new Date(a.timestamp);
+            });
+        }
+
+        function updateCounts() {
+            const unread = notifications.filter(n => !n.viewed);
+            document.getElementById('totalUnread').textContent = unread.length;
+            document.getElementById('placementCount').textContent = unread.filter(n => n.type === 'Placement').length;
+            document.getElementById('resultCount').textContent = unread.filter(n => n.type === 'Result').length;
+            document.getElementById('eventCount').textContent = unread.filter(n => n.type === 'Event').length;
+        }
+
+        function createNotificationCard(notif, index, isReadView) {
+            const card = document.createElement('div');
+            card.className = 'notification-card';
+            card.setAttribute('data-id', notif.id);
+            card.innerHTML = `
+                <div class="notification-left">
+                    <div class="notification-title">${index + 1}. ${notif.type}</div>
+                    <div class="notification-type ${typeClasses[notif.type]}">${notif.type}</div>
+                    <div class="notification-message">${notif.message}</div>
+                    <div class="notification-details">
+                        <span><strong>${notif.timestamp}</strong></span>
+                        ${isReadView ? '<span class="badge-new" style="background:#ecfccb; color:#365314;">Read</span>' : '<span class="badge-new">New</span>'}
+                    </div>
+                </div>
+                <div class="notification-actions">
+                    <button>${isReadView ? 'Already Read' : 'Mark As Read'}</button>
+                </div>
+            `;
+
+            const button = card.querySelector('button');
+            if (isReadView) {
+                button.disabled = true;
+                button.style.background = '#9ca3af';
+                button.style.cursor = 'default';
+            } else {
+                button.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    markRead(notif.id);
+                });
+                card.addEventListener('click', () => markRead(notif.id));
+            }
+
+            return card;
+        }
+
+        function renderList(view) {
+            currentView = view;
+            updateCounts();
+            const unread = sortNotifications(notifications.filter(n => !n.viewed));
+            const read = sortNotifications(notifications.filter(n => n.viewed));
+
+            notificationCards.innerHTML = '';
+            readSection.innerHTML = '';
+
+            if (view === 'read') {
+                readSection.style.display = 'block';
+                notificationCards.style.display = 'none';
+                if (read.length === 0) {
+                    readSection.innerHTML = '<div class="notification-card"><div class="notification-left"><p class="notification-message">No read notifications yet.</p></div></div>';
+                    return;
+                }
+                read.forEach((notif, index) => {
+                    const card = createNotificationCard(notif, index, true);
+                    readSection.appendChild(card);
+                });
+                return;
+            }
+
+            readSection.style.display = 'none';
+            notificationCards.style.display = 'grid';
+
+            let list = unread;
+            if (view === 'top10') {
+                list = unread.slice(0, 10);
+            }
+
+            if (list.length === 0) {
+                notificationCards.innerHTML = '<div class="notification-card"><div class="notification-left"><p class="notification-message">No unread notifications found.</p></div></div>';
+                return;
+            }
+
+            list.forEach((notif, index) => {
+                const card = createNotificationCard(notif, index, false);
+                notificationCards.appendChild(card);
+            });
+        }
+
+        function markRead(id) {
+            const notif = notifications.find(n => n.id === id);
+            if (notif && !notif.viewed) {
+                notif.viewed = true;
+                renderList(currentView);
+            }
+        }
+
+        function setView(view) {
+            renderList(view);
+        }
+
+        function setSort(value) {
+            currentSort = value;
+            renderList(currentView);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('sortSelect').value = currentSort;
+            renderList('top10');
+        });
+    </script>
+</body>
+</html>

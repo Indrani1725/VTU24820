@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Afford Medical</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2ff;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 24px;
+            color: #1f2937;
+        }
+        .wrapper {
+            width: min(1100px, 100%);
+            display: grid;
+            gap: 20px;
+        }
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 20px;
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .header button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 18px;
+            border-left: 5px solid #6366f1;
+            box-shadow: 0 15px 30px rgba(15, 23, 42, 0.06);
+        }
+        .summary-card h3 {
+            margin: 0 0 14px;
+            color: #6b7280;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .summary-card .count {
+            font-size: 36px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .info-box {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 18px;
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .notification-list {
+            display: grid;
+            gap: 18px;
+        }
+        .notification-card {
+            background: white;
+            padding: 22px;
+            border-radius: 22px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.06);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 18px;
+            align-items: start;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .notification-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.09);
+        }
+        .notification-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .notification-type {
+            display: inline-flex;
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 12px;
+        }
+        .notification-type.placement { background: #d1fae5; color: #065f46; }
+        .notification-type.result { background: #dbeafe; color: #1e40af; }
+        .notification-type.event { background: #fef3c7; color: #92400e; }
+        .notification-message {
+            color: #374151;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+        .notification-details {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            color: #6b7280;
+            font-size: 13px;
+        }
+        .notification-actions button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .button.button-secondary {
+            display: inline-block;
+            width: auto;
+            background: #f3f4f6;
+            color: #374151;
+            padding: 10px 16px;
+        }
+        .badge-read {
+            background: #ecfccb;
+            color: #365314;
+            border-radius: 9999px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .notification-card {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 640px) {
+            .header {
+                flex-direction: column;
+            }
+            .notification-actions {
+                width: 100%;
+            }
+            .button.button-secondary {
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <div>
+                <h1 id="welcomeText">Welcome</h1>
+                <p id="userHint">Your dashboard shows notifications and basic account access.</p>
+            </div>
+            <button id="logoutButton">Logout</button>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h3>Total Unread</h3>
+                <div class="count" id="totalUnread">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Placement</h3>
+                <div class="count" id="placementCount">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Result</h3>
+                <div class="count" id="resultCount">0</div>
+            </div>
+            <div class="summary-card">
+                <h3>Event</h3>
+                <div class="count" id="eventCount">0</div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <p>Click a card or button to mark it as read.</p>
+            <div>
+                <button class="button button-secondary" onclick="showView('unread')" style="margin-right: 8px;">Show Unread</button>
+                <button class="button button-secondary" onclick="showView('read')">Show Read</button>
+            </div>
+        </div>
+
+        <div class="notification-list" id="notificationCards"></div>
+        <div class="notification-list" id="readCards" style="display:none;"></div>
+    </div>
+
+    <script>
+        // Redirect to login if a user is not signed in.
+        const currentUserJson = sessionStorage.getItem('currentUser');
+        if (!currentUserJson) {
+            window.location.href = 'login.html';
+        }
+
+        const currentUser = currentUserJson ? JSON.parse(currentUserJson) : null;
+        document.getElementById('welcomeText').textContent = currentUser ? `Welcome, ${currentUser.name}` : 'Welcome';
+
+        document.getElementById('logoutButton').addEventListener('click', function() {
+            sessionStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        });
+
+        const notifications = [
+            { id: 'n1', type: 'Placement', message: 'New internship opening', timestamp: '2026-04-22 17:52:10', viewed: false },
+            { id: 'n2', type: 'Placement', message: 'CSX Corporation hiring', timestamp: '2026-04-22 17:51:18', viewed: false },
+            { id: 'n3', type: 'Result', message: 'Mid-semester result available', timestamp: '2026-04-22 17:51:30', viewed: false },
+            { id: 'n4', type: 'Result', message: 'Project review schedule posted', timestamp: '2026-04-22 17:50:42', viewed: false },
+            { id: 'n5', type: 'Result', message: 'Assignment marks published', timestamp: '2026-04-22 17:50:18', viewed: false },
+            { id: 'n6', type: 'Event', message: 'Career fair tomorrow', timestamp: '2026-04-22 17:52:20', viewed: false },
+            { id: 'n7', type: 'Event', message: 'Tech fest registration open', timestamp: '2026-04-22 17:50:06', viewed: false },
+            { id: 'n8', type: 'Result', message: 'Project review feedback ready', timestamp: '2026-04-22 17:49:54', viewed: false },
+            { id: 'n9', type: 'Placement', message: 'Advanced Micro Devices job posting', timestamp: '2026-04-22 17:49:42', viewed: false },
+            { id: 'n10', type: 'Event', message: 'Farewell event planned', timestamp: '2026-04-22 17:51:06', viewed: false }
+        ];
+
+        const notificationCards = document.getElementById('notificationCards');
+        const readCards = document.getElementById('readCards');
+        let currentView = 'unread';
+
+        function calculateWeight(type) {
+            if (type === 'Placement') return 3;
+            if (type === 'Result') return 2;
+            if (type === 'Event') return 1;
+            return 0;
+        }
+
+        function sortNotifications(list) {
+            return list.slice().sort((a, b) => {
+                const weightA = calculateWeight(a.type);
+                const weightB = calculateWeight(b.type);
+                if (weightA !== weightB) {
+                    return weightB - weightA;
+                }
+                return new Date(b.timestamp) - new Date(a.timestamp);
+            });
+        }
+
+        function updateCounts() {
+            const unread = notifications.filter(n => !n.viewed);
+            document.getElementById('totalUnread').textContent = unread.length;
+            document.getElementById('placementCount').textContent = unread.filter(n => n.type === 'Placement').length;
+            document.getElementById('resultCount').textContent = unread.filter(n => n.type === 'Result').length;
+            document.getElementById('eventCount').textContent = unread.filter(n => n.type === 'Event').length;
+        }
+
+        function createNotificationCard(notif, index, isRead) {
+            const card = document.createElement('div');
+            card.className = 'notification-card';
+            card.innerHTML = `
+                <div>
+                    <div class="notification-title">${index + 1}. ${notif.message}</div>
+                    <div class="notification-type ${notif.type.toLowerCase()}">${notif.type}</div>
+                    <div class="notification-message">${notif.message}</div>
+                    <div class="notification-details">
+                        <span>${notif.timestamp}</span>
+                        ${isRead ? '<span class="badge-read">Read</span>' : '<span class="badge-read" style="background:#eff6ff;color:#1d4ed8;">Unread</span>'}
+                    </div>
+                </div>
+                <div class="notification-actions">
+                    <button>${isRead ? 'Already Read' : 'Mark As Read'}</button>
+                </div>
+            `;
+            const button = card.querySelector('button');
+            if (!isRead) {
+                button.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                    notif.viewed = true;
+                    renderNotifications();
+                });
+                card.addEventListener('click', function() {
+                    notif.viewed = true;
+                    renderNotifications();
+                });
+            } else {
+                button.disabled = true;
+                button.style.background = '#9ca3af';
+                button.style.cursor = 'default';
+            }
+            return card;
+        }
+
+        function renderNotifications() {
+            updateCounts();
+            notificationCards.innerHTML = '';
+            readCards.innerHTML = '';
+            
+            if (currentView === 'unread') {
+                notificationCards.style.display = 'grid';
+                readCards.style.display = 'none';
+                const unread = sortNotifications(notifications.filter(n => !n.viewed));
+                const list = unread.slice(0, 10);
+                if (list.length === 0) {
+                    notificationCards.innerHTML = '<div class="notification-card"><p>No unread notifications left.</p></div>';
+                    return;
+                }
+                list.forEach((notif, index) => {
+                    notificationCards.appendChild(createNotificationCard(notif, index));
+                });
+            } else {
+                notificationCards.style.display = 'none';
+                readCards.style.display = 'grid';
+                const read = sortNotifications(notifications.filter(n => n.viewed));
+                if (read.length === 0) {
+                    readCards.innerHTML = '<div class="notification-card"><p>No read notifications yet.</p></div>';
+                    return;
+                }
+                read.forEach((notif, index) => {
+                    readCards.appendChild(createNotificationCard(notif, index, true));
+                });
+            }
+        }
+
+        function showView(view) {
+            currentView = view;
+            renderNotifications();
+        }
+
+        renderNotifications();
+    </script>
+</body>
+</html>
